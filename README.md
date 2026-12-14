@@ -4,7 +4,7 @@
 
 A three-role event booking platform. Attendees discover events and reserve seats, organizers manage their own listings, and admins control what appears in the public catalog.
 
-[Try the live demo](https://sundaram04.github.io/event-booking-platform/#/login) · [Read the architecture](docs/Eventline-Architecture.docx) · [Run it locally](#run-it-locally)
+[Try the live demo](https://sundaram04.github.io/event-booking-platform/#/login) · [Read the architecture](docs/README.md#architecture) · [Run it locally](#run-it-locally)
 
 [![GitHub Pages workflow](https://github.com/Sundaram04/event-booking-platform/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/Sundaram04/event-booking-platform/actions/workflows/pages.yml)
 
@@ -67,15 +67,17 @@ npm ci
 npm run dev
 ```
 
-The [Development and Release Guide](docs/Eventline-Development-and-Release.docx) covers local test accounts, health checks, Google OAuth configuration, and troubleshooting.
+The [Development and Release Guide](docs/README.md#local-setup) covers local test accounts, health checks, Google OAuth configuration, and troubleshooting.
 
 ## Documentation and verification
 
-| Document | What it covers |
+Read the [full documentation](docs/README.md) directly on GitHub.
+
+| Section | What it covers |
 | --- | --- |
-| [Architecture](docs/Eventline-Architecture.docx) | Runtime boundaries, booking consistency, role enforcement, and source entry points |
-| [Demo walkthrough](docs/Eventline-Demo-Walkthrough.docx) | Test logins, three-role scenarios, and visible results to check |
-| [Development and release](docs/Eventline-Development-and-Release.docx) | Local setup, API smoke checks, Google sign-in configuration, and Pages publishing |
+| [Architecture](docs/README.md#architecture) | Runtime boundaries, booking consistency, role enforcement, and source entry points |
+| [Demo walkthrough](docs/README.md#demo-walkthrough) | Test logins, three-role scenarios, and visible results to check |
+| [Development and release](docs/README.md#testing-and-deployment) | Local setup, API smoke checks, Google sign-in configuration, and Pages publishing |
 
 See the [frontend booking tests](frontend/test/demo-booking.test.js), [role behavior tests](frontend/test/demo-roles.test.js), and [backend authorization tests](backend/core-service/src/test/java/com/eventbooking/event_booking_platform/controller/AdminAndGoogleAccessTest.java). The [Pages workflow runs](https://github.com/Sundaram04/event-booking-platform/actions/workflows/pages.yml) show the deployed build.
 
