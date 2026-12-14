@@ -50,6 +50,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_booking_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${EVENTLINE_DB_PASSWORD:-eventline_local_only}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SPRING_PROFILES_ACTIVE: ${EVENTLINE_PROFILES:-}
       JWT_SECRET: ${EVENTLINE_JWT_SECRET:-local-eventline-signing-key-use-only-on-your-workstation-2026}
       USER_SERVICE_URL: http://user-service:8081
       KAFKA_BOOTSTRAP: kafka:9092

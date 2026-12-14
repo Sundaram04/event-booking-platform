@@ -188,3 +188,24 @@ label { display: block; font-weight: 700; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+.nav-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.nav-role { font-size: .85rem; font-weight: 700; color: var(--muted); }
+.login-layout { width: min(960px, calc(100% - 40px)); display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; }
+.login-layout h1 { margin-bottom: 17px; }
+.demo-accounts { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 19px; }
+.demo-accounts > p { color: var(--muted); margin-top: 7px; }
+.demo-account { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 13px; display: grid; gap: 7px; }
+.demo-account code { display: block; overflow-wrap: anywhere; font-size: .84rem; }
+.demo-account .button { justify-self: start; }
+.google-signin:empty { display: none; }
+.google-signin { justify-self: center; margin-block: 2px; }
+.moderation-form textarea { resize: vertical; display: block; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; margin: 6px 0 12px; }
+.moderation-form label { margin-top: 9px; }
+@media (max-width: 650px) {
+  .login-layout { grid-template-columns: 1fr; gap: 16px; }
+  .nav-role { display: none; }
+}
+@media (max-width: 365px) {
+  .nav-end .demo-badge { display: none; }
+}

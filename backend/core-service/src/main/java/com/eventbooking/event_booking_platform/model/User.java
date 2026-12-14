@@ -33,6 +33,21 @@ public class User {
 	@Column(nullable = false, columnDefinition = "boolean default true")
 	private boolean active = true;
 
+	@Column(name = "google_subject", unique = true)
+	private String googleSubject;
+
+	public boolean isActive() {
+		return active;
+	}
+
+	public String getGoogleSubject() {
+		return googleSubject;
+	}
+
+	public void setGoogleSubject(String googleSubject) {
+		this.googleSubject = googleSubject;
+	}
+
 	public Long getId() {
 		return id;
 	}

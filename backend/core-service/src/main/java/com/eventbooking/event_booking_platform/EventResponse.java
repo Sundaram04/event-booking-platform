@@ -9,6 +9,7 @@ public class EventResponse {
 	private double price;
 	private int capacity;
 	private int availableSeats;
+	private boolean published = true;
 
 	public EventResponse() {
 	}
@@ -76,6 +77,14 @@ public class EventResponse {
 
 	public int getCapacity() {
 		return capacity;
+	}
+
+	public boolean isPublished() {
+		return published;
+	}
+
+	public void setPublished(boolean published) {
+		this.published = published;
 	}
 
 	public int getAvailableSeats() {

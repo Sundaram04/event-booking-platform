@@ -37,6 +37,10 @@ const catalogPath = (page) => '/events?page=' + page + '&size=50&sortBy=date'
 export const api = {
   login: (body) => request('/auth/login', { method: 'POST', body }),
   register: (body) => request('/auth/register', { method: 'POST', body }),
+  googleConfig: (signal) => request('/auth/google', { signal }),
+  googleLogin: (body) => request('/auth/google', { method: 'POST', body }),
+  adminEvents: (token, signal) => request('/admin/events', { token, signal }),
+  moderateEvent: (id, body, token) => request('/admin/events/' + id + '/visibility', { method: 'PUT', body, token }),
   async listEvents(signal) {
     const first = await request(catalogPath(0), { signal })
     const items = [...first.content]

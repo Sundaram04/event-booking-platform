@@ -6,12 +6,16 @@ Explore events, reserve tickets, and publish listings as an organizer.
 
 ## Try the demo
 
-1. Open **Explore** and filter by category, city, or price.
-2. Choose an event, select a ticket quantity, and confirm a demo booking.
-3. Open **My tickets** to see your confirmation. Availability and tickets persist in this browser.
-4. Open **Organizer** and enter the organizer demo to publish, edit, or remove a listing you created.
+Use **Sign in** to choose one of the three public demo accounts.
 
-The GitHub Pages build uses fictional events and browser storage. It runs without a sign-in server or payments. Demo venues are illustrative. For a clean demo, use a new browser profile or clear this site's data.
+| Role | Demo email | Demo password | Workflow |
+| --- | --- | --- | --- |
+| Attendee | `attendee@eventline.example` | `EventlineAttendee!27` | Explore events, reserve tickets, and view booking history. |
+| Organizer | `organizer@eventline.example` | `EventlineOrganizer!27` | Create, edit, and remove your own listings. |
+| Admin | `admin@eventline.example` | `EventlineAdmin!27` | Review all listings, unpublish or republish an event, and record a reason. |
+
+The GitHub Pages build uses fictional accounts and events. Bookings, event edits, and moderation persist in the same browser. To see an Organizer's event as an Admin or Attendee, sign out and sign in with the other role in that browser. No payments are processed.
+
 
 ## Full-stack development
 
@@ -22,10 +26,23 @@ Use Java 26, Maven, Node.js 24, PostgreSQL and Kafka. The existing [Compose stac
 - Create the PostgreSQL database `event_booking_db` and configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` for both Java services.
 - Set `JWT_SECRET` for Core and point `KAFKA_BOOTSTRAP` to your development broker. Set `USER_SERVICE_URL` if User Service is not running on localhost:8081.
 - In separate terminals, run `mvn -f backend/user-service/pom.xml spring-boot:run`, `mvn -f backend/core-service/pom.xml spring-boot:run`, and `mvn -f backend/api-gateway/pom.xml spring-boot:run`.
-- From `frontend`, run `npm ci` followed by `npm run dev`. Register an attendee through the app. Grant the organizer role through the database in a trusted development or administration session, then sign in again. Public registration creates attendee accounts.
+- From `frontend`, run `npm ci` followed by `npm run dev`. Register an attendee through the app. Public registration and new Google sign-ins create attendee accounts. Grant privileged roles through a trusted administration process.
 - Set `VITE_API_URL` to a gateway URL when the frontend cannot use the development proxy. Use the same origin or configure CORS for your deployed frontend.
 
 The full-stack app supports discovery, sign-in, reservations, and account-specific ticket history. The organizer workspace shows listings owned by the signed-in account. Seat availability is read from PostgreSQL and protected by row locking during booking and capacity updates.
+
+### Local test roles
+
+For a disposable development database, start Core with `SPRING_PROFILES_ACTIVE=demo-accounts` to seed the three accounts above. If you use the Compose stack, set `EVENTLINE_PROFILES=demo-accounts` before starting it. The profile creates accounts only if they do not already exist. Keep the profile disabled on shared or production deployments.
+
+### Google Sign-In
+
+1. Create a **Web application** OAuth client in Google Cloud. Add `http://localhost:5173` to its authorized JavaScript origins for Vite development, or add your full-stack site's HTTPS origin when deployed.
+2. Set `GOOGLE_CLIENT_ID` to that Web client ID when starting Core. No Google client secret is needed for this ID-token flow.
+3. Open the full-stack frontend through the same origin as its API or its development proxy. The **Sign in with Google** button appears on the sign-in page. If the Google OAuth app is in Testing mode, add your Google account as a test user in Google Cloud.
+
+The backend verifies Google's signature, issuer, audience, expiry, and a single-use nonce before starting an Eventline session. Google identities are stored by provider subject. Existing password accounts keep their original sign-in method. The separately hosted GitHub Pages demo uses the test email and password pairs above.
+
 
 ## Checks and Pages build
 

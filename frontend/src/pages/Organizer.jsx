@@ -10,8 +10,7 @@ import { useResource } from '../utils/useResource'
 const emptyEvent = { title: '', description: '', date: '', time: '', location: '', city: '', category: 'Music', price: '', capacity: '' }
 
 export default function Organizer() {
-  const { user, selectDemoRole } = useAuth()
-  const canManage = ['ORGANIZER', 'ADMIN'].includes(user?.role)
+  const { user } = useAuth()
   const token = user?.token
   const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState(null)
@@ -20,9 +19,8 @@ export default function Organizer() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const load = useCallback((signal) => {
-    if (!canManage) return []
     return isDemo ? readDemo().events.filter((event) => event.owned) : api.organizerEvents(token, signal)
-  }, [canManage, token])
+  }, [token])
   const { data, error: loadError } = useResource(revision + ':' + (token || user?.role), load)
 
   async function save(body, id) {
@@ -63,13 +61,10 @@ export default function Organizer() {
   return (
     <div className="shell page">
       <div className="page-title organizer-title"><div><h1>Organizer workspace</h1><p>Publish events and manage ticket capacity.</p></div>
-        {canManage && <button className="button button-primary" disabled={busy || !!editing || !!removing} onClick={() => { setEditing({}); setStatus(''); setError('') }}>Create event</button>}
+        <button className="button button-primary" disabled={busy || !!editing || !!removing} onClick={() => { setEditing({}); setStatus(''); setError('') }}>Create event</button>
       </div>
-      {!canManage ? <div className="empty-state">
-        {isDemo ? <><h2>Try the organizer workflow</h2><p>Events you publish here are saved in this browser.</p><button className="button button-primary" onClick={() => selectDemoRole('ORGANIZER')}>Enter organizer demo</button></>
-          : user ? <><h2>Organizer access is required</h2><p>Your current account can browse events and book tickets.</p></>
-          : <><h2>Sign in as an organizer</h2><Link className="button button-primary" to="/login" state={{ from: '/organizer' }}>Sign in</Link></>}
-      </div> : <>
+      <>
+
         {status && <p className="notice" role="status">{status}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         {editing && <EventForm key={editing.id || 'new'} event={editing} busy={busy} onSave={save} onClose={() => { setEditing(null); setError('') }} />}
@@ -83,14 +78,13 @@ export default function Organizer() {
           : !data.length && !editing ? <div className="empty-state"><h2>No published events yet</h2><p>Create an event to add it to Explore.</p></div>
           : <div className="organizer-list">{data.map((event) => <article key={event.id} className="managed-event">
             <div><h2><Link to={'/events/' + event.id}>{event.title}</Link></h2>
-              <p>{formatEventDate(event.date)} · {formatPrice(event.price)} · {event.availableSeats} / {event.capacity} seats available</p>
+              <p>{formatEventDate(event.date)} · {event.published === false ? "Unpublished · " : ""}{formatPrice(event.price)} · {event.availableSeats} / {event.capacity} seats available</p>
             </div>
             <div className="row-actions"><button className="button button-outline" disabled={busy || !!removing} onClick={() => { setEditing(event); setError(''); setStatus('') }}>Edit</button>
               <button className="button button-outline" disabled={busy || !!editing} onClick={() => { setRemoving(event); setError(''); setStatus('') }}>Remove</button>
             </div>
           </article>)}</div>}
-        {isDemo && <button className="button button-outline exit-demo" disabled={busy} onClick={() => { setEditing(null); setRemoving(null); setError(''); setStatus(''); selectDemoRole('USER') }}>Exit organizer demo</button>}
-      </>}
+      </>
     </div>
   )
 }

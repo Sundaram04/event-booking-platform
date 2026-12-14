@@ -1,11 +1,13 @@
 package com.eventbooking.event_booking_platform.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.eventbooking.event_booking_platform.EventRequest;
 import com.eventbooking.event_booking_platform.EventResponse;
+import com.eventbooking.event_booking_platform.dto.AdminEventResponse;
 import com.eventbooking.event_booking_platform.dto.PageResponse;
 import com.eventbooking.event_booking_platform.exception.EventNotEditableException;
 import com.eventbooking.event_booking_platform.exception.ResourceNotFoundException;
@@ -37,6 +40,7 @@ public class EventService {
         EventResponse response = new EventResponse(event.getId(), event.getTitle(), event.getDescription(),
                 event.getDate(), event.getLocation(), event.getPrice(), event.getCapacity());
         response.setAvailableSeats(event.getAvailableSeats());
+        response.setPublished(event.isPublished());
         return response;
     }
 
@@ -53,19 +57,36 @@ public class EventService {
         Specification<Events> spec = Specification
                 .where(EventSpecification.hasLocation(location).and(EventSpecification.titleContains(keyword)))
                 .and(EventSpecification.priceBetween(minPrice, maxPrice))
-                .and(EventSpecification.dateBetween(dateFrom, dateTo));
+                .and(EventSpecification.dateBetween(dateFrom, dateTo))
+                .and((root, query, builder) -> builder.isTrue(root.get("published")));
         Page<Events> events = eventRepository.findAll(spec, pageable);
         return PageResponse.from(events.map(this::toResponse));
     }
 
     public EventResponse getEventById(Long id) {
-        Events event = eventRepository.findById(id)
+        Events event = eventRepository.findById(id).filter(Events::isPublished)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id " + id));
         return toResponse(event);
     }
 
     public List<EventResponse> getOrganizerEvents(String organizerEmail) {
         return eventRepository.findByOrganizerEmailOrderByDateAsc(organizerEmail).stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminEventResponse> getAdminEvents() {
+        return eventRepository.findAll(Sort.by("date", "id")).stream().map(AdminEventResponse::from).toList();
+    }
+
+    @Transactional
+    public AdminEventResponse changeVisibility(Long id, boolean published, String reason, String moderator) {
+        Events event = eventRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id " + id));
+        if (event.isPublished() == published) throw new EventNotEditableException("This event already has that visibility.");
+        String note = sanitizeRequired(reason, "Reason");
+        if (note.length() > 400) throw new IllegalArgumentException("The moderation reason must be at most 400 characters.");
+        event.changeVisibility(published, note, moderator, Instant.now());
+        return AdminEventResponse.from(eventRepository.save(event));
     }
 
     public EventResponse createEvent(EventRequest request, Authentication authentication) {

@@ -12,7 +12,7 @@ export default function EventDetails() {
   const load = useCallback((signal) => {
     if (!isDemo) return api.event(id, signal)
     const event = readDemo().events.find((item) => item.id === id)
-    if (!event) throw new Error('This event could not be found.')
+    if (!event || event.published === false) throw new Error('This event could not be found.')
     return event
   }, [id])
   const { data, error } = useResource(id, load)
@@ -40,7 +40,7 @@ function EventContent({ event }) {
 
   async function reserve(submit) {
     submit.preventDefault()
-    if (inFlight.current || past || soldOut) return
+    if (inFlight.current || past || soldOut || user?.role !== 'USER') return
     inFlight.current = true
     setBusy(true)
     setError('')
@@ -83,8 +83,9 @@ function EventContent({ event }) {
             <p className="ticket-price"><strong>{formatPrice(event.price)}</strong>{event.price > 0 && ' per ticket'}</p>
             <p className="availability">{past ? 'This event has ended' : soldOut ? 'Sold out' : event.availableSeats + ' seats available'}</p>
             {!past && !soldOut && (
-              !isDemo && !user
-                ? <Link className="button button-primary full" to="/login" state={{ from: '/events/' + event.id }}>Sign in to book</Link>
+              !user
+                ? <Link className="button button-primary full" to="/login" state={{ from: '/events/' + event.id, role: 'USER' }}>Sign in to book</Link>
+                : user.role !== 'USER' ? <p className="checkout-note">Sign in as an attendee to book tickets.</p>
                 : <form onSubmit={reserve}>
                     <label className="quantity-label" htmlFor="ticket-quantity">Quantity</label>
                     <select id="ticket-quantity" value={quantity} disabled={busy} onChange={(change) => setQuantity(Number(change.target.value))}>

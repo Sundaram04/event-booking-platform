@@ -1,13 +1,14 @@
 import { createContext, useContext, useState } from 'react'
 import { api, isDemo } from '../utils/api'
+import { roleHome, demoLogin } from '../data/demoAccounts'
 
 const AuthContext = createContext(null)
-const sessionKey = isDemo ? 'eventline-demo-session' : 'eventline-session'
+const sessionKey = isDemo ? 'eventline-demo-session-v2' : 'eventline-session'
 
 function savedSession() {
   try {
     const session = JSON.parse(sessionStorage.getItem(sessionKey))
-    if (!session || (!isDemo && (!session.token || session.expiresAt <= Date.now()))) return null
+    if (!session || !Object.hasOwn(roleHome, session.role) || (!isDemo && (!session.token || session.expiresAt <= Date.now()))) return null
     return session
   } catch {
     return null
@@ -27,16 +28,15 @@ export function AuthProvider({ children }) {
     if (session) sessionStorage.setItem(sessionKey, JSON.stringify(session))
     else sessionStorage.removeItem(sessionKey)
     setUser(session)
+    return session
   }
 
-  const login = async (email, password) => update(liveSession(await api.login({ email, password })))
+  const login = async (email, password) => update(isDemo ? demoLogin(email, password) : liveSession(await api.login({ email, password })))
+  const googleLogin = async (credential) => update(liveSession(await api.googleLogin({ credential })))
   const register = async (name, email, password) => update(liveSession(await api.register({ name, email, password })))
-  const selectDemoRole = (role) => {
-    if (isDemo) update({ role, name: role === 'ORGANIZER' ? 'Demo organizer' : 'Demo attendee' })
-  }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, selectDemoRole, logout: () => update(null) }}>
+    <AuthContext.Provider value={{ user, login, googleLogin, register, logout: () => update(null) }}>
       {children}
     </AuthContext.Provider>
   )

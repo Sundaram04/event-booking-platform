@@ -1,5 +1,7 @@
 package com.eventbooking.event_booking_platform.model;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,6 +26,14 @@ public class Events {
 
 	@Column(name = "available_seats", nullable = false)
 	private int availableSeats;
+
+	@Column(nullable = false, columnDefinition = "boolean default true")
+	private boolean published = true;
+
+	@Column(length = 400)
+	private String moderationReason;
+	private String moderatedBy;
+	private Instant moderatedAt;
 //
 //	@Version
 //	private Long version;
@@ -44,6 +54,29 @@ public class Events {
 		this.organizerEmail = organizerEmail;
 		this.capacity = capacity;
 		this.availableSeats = availableSeats;
+	}
+
+	public boolean isPublished() {
+		return published;
+	}
+
+	public String getModerationReason() {
+		return moderationReason;
+	}
+
+	public String getModeratedBy() {
+		return moderatedBy;
+	}
+
+	public Instant getModeratedAt() {
+		return moderatedAt;
+	}
+
+	public void changeVisibility(boolean published, String reason, String moderator, Instant time) {
+		this.published = published;
+		this.moderationReason = reason;
+		this.moderatedBy = moderator;
+		this.moderatedAt = time;
 	}
 
 	public Long getId() {

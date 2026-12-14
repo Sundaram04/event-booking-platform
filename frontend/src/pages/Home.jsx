@@ -8,7 +8,7 @@ import { useResource } from '../utils/useResource'
 import { formatEventDate } from '../utils/formatDate'
 
 const categoryIcons = { Music: '♫', Technology: '⌘', Arts: '✳', Business: '↗', Design: '◐' }
-const readEvents = (signal) => isDemo ? readDemo().events : api.listEvents(signal)
+const readEvents = (signal) => isDemo ? readDemo().events.filter((event) => event.published !== false) : api.listEvents(signal)
 
 export default function Home() {
   const navigate = useNavigate()

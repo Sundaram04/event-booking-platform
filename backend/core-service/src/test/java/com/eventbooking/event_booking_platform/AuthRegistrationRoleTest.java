@@ -70,6 +70,14 @@ class AuthRegistrationRoleTest {
 		return "{\"name\":\"Eve\",\"email\":\"eve@test.com\",\"password\":\"Passw0rd!\"" + roleFragment + "}";
 	}
 
+	private void mockSavedUser() {
+		when(userRepository.save(any(User.class))).thenAnswer(call -> {
+			User user = call.getArgument(0);
+			user.setId(42L);
+			return user;
+		});
+	}
+
 	private User captureSavedUser() {
 		ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
 		verify(userRepository).save(captor.capture());
@@ -78,6 +86,7 @@ class AuthRegistrationRoleTest {
 
 	@Test
 	void register_withoutRole_shouldPersistUserRole() throws Exception {
+		mockSavedUser();
 		mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(registerJson("")))
 				.andExpect(status().isCreated());
 
@@ -86,6 +95,7 @@ class AuthRegistrationRoleTest {
 
 	@Test
 	void register_withExplicitUserRole_shouldPersistUserRole() throws Exception {
+		mockSavedUser();
 		mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
 				.content(registerJson(",\"role\":\"USER\""))).andExpect(status().isCreated());
 
@@ -112,11 +122,12 @@ class AuthRegistrationRoleTest {
 
 	@Test
 	void registerThenLogin_shouldIssueJwtWithPersistedUserRole() throws Exception {
+		mockSavedUser();
 		mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(registerJson("")))
 				.andExpect(status().isCreated());
 		User persisted = captureSavedUser();
 		persisted.setId(42L);
-		when(userRepository.findByEmail("eve@test.com")).thenReturn(Optional.of(persisted));
+		when(userRepository.findByEmailIgnoreCase("eve@test.com")).thenReturn(Optional.of(persisted));
 
 		MvcResult result = mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"eve@test.com\",\"password\":\"Passw0rd!\"}")).andExpect(status().isOk())
@@ -129,7 +140,7 @@ class AuthRegistrationRoleTest {
 	@Test
 	void login_forSeededAdmin_shouldStillIssueAdminJwtFromPersistedRecord() throws Exception {
 		User admin = new User(1L, "Admin", "admin@test.com", passwordEncoder.encode("Passw0rd!"), Role.ADMIN);
-		when(userRepository.findByEmail("admin@test.com")).thenReturn(Optional.of(admin));
+		when(userRepository.findByEmailIgnoreCase("admin@test.com")).thenReturn(Optional.of(admin));
 
 		MvcResult result = mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"admin@test.com\",\"password\":\"Passw0rd!\"}")).andExpect(status().isOk())

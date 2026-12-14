@@ -31,7 +31,7 @@ export function reserveDemo(data, eventId, seats, bookingId, now = new Date()) {
     return { data, ticket: existing }
   }
   const event = data.events.find((item) => item.id === eventId)
-  if (!event) throw new Error('This event could not be found.')
+  if (!event || event.published === false) throw new Error('This event is not available for booking.')
   if (event.date < localDate(now)) throw new Error('This event has already taken place.')
   if (!Number.isInteger(seats) || seats < 1 || seats > event.availableSeats) {
     throw new Error('Only ' + event.availableSeats + ' seats are available.')
@@ -72,7 +72,10 @@ export function saveDemoEvent(body, id) {
     }
     const booked = current ? current.capacity - current.availableSeats : 0
     if (body.capacity < booked) throw new Error('Capacity cannot be lower than the number of seats booked.')
-    const event = { ...body, id: id || crypto.randomUUID(), owned: true, availableSeats: body.capacity - booked }
+    const event = {
+      ...body, id: id || crypto.randomUUID(), owned: true, availableSeats: body.capacity - booked,
+      published: current?.published !== false, moderationReason: current?.moderationReason, moderatedBy: current?.moderatedBy,
+    }
     const events = current ? data.events.map((item) => item.id === id ? event : item) : [...data.events, event]
     writeDemo({ ...data, events })
     return event
@@ -86,5 +89,20 @@ export function deleteDemoEvent(id) {
     if (!current?.owned) throw new Error('This event cannot be removed in the demo.')
     if (data.tickets.some((ticket) => ticket.eventId === id)) throw new Error('This event has tickets attached.')
     writeDemo({ ...data, events: data.events.filter((item) => item.id !== id) })
+  })
+}
+
+export function moderateDemoEvent(id, published, reason, user) {
+  return runInBrowserLock(() => {
+    if (user?.role !== 'ADMIN') throw new Error('Admin access is required.')
+    const note = reason.trim()
+    if (!note || note.length > 400) throw new Error('Enter a reason of at most 400 characters.')
+    const data = readDemo()
+    const event = data.events.find((item) => item.id === id)
+    if (!event) throw new Error('This event could not be found.')
+    if ((event.published !== false) === published) throw new Error('This event already has that visibility.')
+    const updated = { ...event, published, moderationReason: note, moderatedBy: user.email }
+    writeDemo({ ...data, events: data.events.map((item) => item.id === id ? updated : item) })
+    return updated
   })
 }

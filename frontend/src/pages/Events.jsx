@@ -5,7 +5,7 @@ import { readDemo } from '../data/demo'
 import { api, isDemo } from '../utils/api'
 import { useResource } from '../utils/useResource'
 
-const loadEvents = (signal) => isDemo ? readDemo().events : api.listEvents(signal)
+const loadEvents = (signal) => isDemo ? readDemo().events.filter((event) => event.published !== false) : api.listEvents(signal)
 
 export default function Events() {
   const [params, setParams] = useSearchParams()

@@ -69,6 +69,10 @@ public class BookingService {
 		Events eventEntity = eventRepository.findByIdForUpdate(eventId)
 				.orElseThrow(() -> new ResourceNotFoundException("Event not Found: " + eventId));
 
+		if (!eventEntity.isPublished()) {
+			throw new ResourceNotFoundException("Event not found with id " + eventId);
+		}
+
 		if (eventEntity.getAvailableSeats() < seatsRequested) {
 			log.warn("Booking Rejected - eventId={}, requested={}, available={}", eventId, seatsRequested,
 					eventEntity.getAvailableSeats());
